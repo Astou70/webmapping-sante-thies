@@ -58,7 +58,7 @@ INSTALLED_APPS = [
     'mon_application',
     'django_bootstrap5',
     'django_extensions',
-    
+    'leaflet',#pour l'affichage des cartes
 ]
 
 

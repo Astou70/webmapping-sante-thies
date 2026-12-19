@@ -3,14 +3,11 @@
 {% block title %}Carte des établissements de santé{% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
 <div class="container-fluid p-3">
   <h2>CARTE</h2>
   <div id="map" style="height: 80vh; background: #ffffff;"></div>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
   const map = L.map("map").setView([14.79, -16.93], 11);
 
