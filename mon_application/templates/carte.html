@@ -1,57 +1,54 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Carte des établissements de santé</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <style>
-    html, body { height: 100%; margin: 0; }
-    #map { height: 100vh; background: #ffffff; }
-  </style>
-</head>
-<body>
-  <div id="map"></div>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script>
-    const map = L.map("map").setView([14.79, -16.93], 11);
+{% extends "basse.html" %}
 
-    const couleurs = {
-      "Hôpital public": "#d62728",
-      "Hôpital privé": "#9467bd",
-      "Centre de santé": "#1f77b4",
-      "Centre médico social": "#ff7f0e",
-      "Poste de santé": "#2ca02c"
-    };
+{% block title %}Carte des établissements de santé{% endblock %}
 
-    fetch("{% url 'api_communes' %}")
-      .then(r => r.json())
-      .then(data => {
-        L.geoJSON(data, {
-          style: { color: "#555", weight: 1, fillOpacity: 0.05 },
-          onEachFeature: (f, layer) => layer.bindTooltip(f.properties.nom)
-        }).addTo(map);
-      });
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
-    fetch("{% url 'api_etablissements' %}")
-      .then(r => r.json())
-      .then(data => {
-        const couche = L.geoJSON(data, {
-          pointToLayer: (f, latlng) => L.circleMarker(latlng, {
-            radius: 7,
-            color: "#fff",
-            weight: 1,
-            fillColor: couleurs[f.properties.categorie] || "#333",
-            fillOpacity: 0.9
-          }),
-          onEachFeature: (f, layer) => layer.bindPopup(
-            "<b>" + f.properties.nom + "</b><br>" +
-            f.properties.categorie + "<br>" +
-            f.properties.commune
-          )
-        }).addTo(map);
-        map.fitBounds(couche.getBounds());
-      });
-  </script>
-</body>
-</html>
+<div class="container-fluid p-3">
+  <h2>CARTE</h2>
+  <div id="map" style="height: 80vh; background: #ffffff;"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const map = L.map("map").setView([14.79, -16.93], 11);
+
+  const couleurs = {
+    "Hôpital public": "#d62728",
+    "Hôpital privé": "#9467bd",
+    "Centre de santé": "#1f77b4",
+    "Centre médico social": "#ff7f0e",
+    "Poste de santé": "#2ca02c"
+  };
+
+  fetch("{% url 'api_communes' %}")
+    .then(r => r.json())
+    .then(data => {
+      L.geoJSON(data, {
+        style: { color: "#555", weight: 1, fillOpacity: 0.05 },
+        onEachFeature: (f, layer) => layer.bindTooltip(f.properties.nom)
+      }).addTo(map);
+    });
+
+  fetch("{% url 'api_etablissements' %}")
+    .then(r => r.json())
+    .then(data => {
+      const couche = L.geoJSON(data, {
+        pointToLayer: (f, latlng) => L.circleMarker(latlng, {
+          radius: 7,
+          color: "#fff",
+          weight: 1,
+          fillColor: couleurs[f.properties.categorie] || "#333",
+          fillOpacity: 0.9
+        }),
+        onEachFeature: (f, layer) => layer.bindPopup(
+          "<b>" + f.properties.nom + "</b><br>" +
+          f.properties.categorie + "<br>" +
+          f.properties.commune
+        )
+      }).addTo(map);
+      map.fitBounds(couche.getBounds());
+    });
+</script>
+{% endblock %}
