@@ -1,6 +1,7 @@
 import json
 from django.http import JsonResponse
 from django.shortcuts import render, redirect
+from django.contrib.gis.db.models import GeometryField   # AJOUTÉ : pour détecter le champ géométrique de Commune
 from mon_application.models import Commune, Etablissement
 from .forms import EtablissementForm, EtablissementModelForm
 
@@ -66,17 +67,27 @@ def etablissements_geojson(request):
 
 
 def communes_geojson(request):
+    # AJOUTÉ : trouve automatiquement le nom du champ géométrique de Commune
+    champ_geom = next(
+        f.name for f in Commune._meta.get_fields()
+        if isinstance(f, GeometryField)
+    )
     geojson = {
         "type": "FeatureCollection",
         "features": []
     }
     for commune in Commune.objects.all():
+        geom = getattr(commune, champ_geom)               # CORRIGÉ : plus de commune.geom
+        if geom is None:                                  # AJOUTÉ : ignore les communes sans géométrie
+            continue
+        if geom.srid and geom.srid != 4326:               # AJOUTÉ : Leaflet attend du WGS84
+            geom = geom.transform(4326, clone=True)
         geojson['features'].append({
             "type": "Feature",
             "properties": {
-                "nom": commune.nom,
+                "nom": getattr(commune, 'nom', str(commune)),   # CORRIGÉ : évite une erreur si le champ s'appelle autrement
             },
-            "geometry": json.loads(commune.geom.geojson)
+            "geometry": json.loads(geom.geojson)          # CORRIGÉ : utilise la variable geom
         })
     return JsonResponse(geojson, json_dumps_params={
         "ensure_ascii": False

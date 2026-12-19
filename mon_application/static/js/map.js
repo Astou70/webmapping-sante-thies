@@ -208,6 +208,18 @@ const styleFunction = (feature) => {
     };
 };
 
+// AJOUTÉ (déplacé ici depuis le bas du fichier) : style des communes
+const styleCommune = () => {
+    return {
+        fillColor: '#f5e6a8',
+        weight: 2,
+        opacity: 1,
+        color: '#555',
+        dashArray: '3',
+        fillOpacity: 0.3
+    };
+};
+
 
 const elementEtablissements = document.getElementById('etablissements');
 const etablissements = elementEtablissements
@@ -217,6 +229,28 @@ const etablissements = elementEtablissements
 window.addEventListener('map:init', function(e) {
     const map = e.detail.map;
     const lc = map.layerscontrol;
+
+    legend.addTo(map);   // AJOUTÉ : la légende s'affiche même si un fetch échoue
+
+    // AJOUTÉ : couche des communes (polygones), chargée avant les établissements
+    fetch("/mon_application/api/communes/")
+    .then(response => {
+      if (!response.ok) throw new Error("Erreur HTTP communes " + response.status);
+      return response.json();
+    })
+    .then(dataCommunes => {
+      const communes = L.geoJSON(dataCommunes, {
+                style: styleCommune,
+                onEachFeature: function (feature, layer) {
+                    layer.bindPopup(`<b>${feature.properties.nom}</b>`);
+                }
+      });
+      communes.addTo(map);
+      communes.bringToBack();   // les polygones restent sous les points
+      if (lc) lc.addOverlay(communes, 'Communes');
+    })
+    .catch(err => console.error(err));
+
     // Initialisation de la carte
     fetch("/mon_application/api/etablissements/")            
     .then(response => {
@@ -239,5 +273,6 @@ window.addEventListener('map:init', function(e) {
         legend.addTo(map);
 
         })
+    .catch(err => console.error(err));   // AJOUTÉ : affiche l'erreur dans la console (F12)
 
 })
