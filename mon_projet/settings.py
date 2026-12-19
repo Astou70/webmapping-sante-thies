@@ -58,7 +58,6 @@ INSTALLED_APPS = [
     'mon_application',
     'django_bootstrap5',
     'django_extensions',
-    'leaflet',#pour l'affichage des cartes
 ]
 
 
@@ -149,3 +148,29 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+LEAFLET_CONFIG = {
+    'SPATIAL_EXTENT': (-10, 11,-17.5,16),
+    'ATTRIBUTION_PREFIX': 'Sowelhaz@gmail.com',
+    'FORCE_IMAGE_PATH':True,
+    'MINIMAP': False,
+
+    'TILES': [('OpenTopoMap','https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {'maxZoom': 17,'attribution': 'Map data: &copy; OpenStreetMap contributors'}),
+            ('ESRI Satellite', 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{'attribution': 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community','maxZoom': 18}),
+              ('Google Satellite', 'http://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {'attribution': 'Google Satellite','maxZoom': 20}),
+              ('Terrain', 'http://mt1.google.com/vt/lyrs=p&x={x}&y={y}&z={z}', {'attribution': 'Google Terrain','maxZoom': 20}),
+            ('OpenstreetsMap','https://tile.openstreetmap.org/{z}/{x}/{y}.png', {"maxZoom": 19,"attribution": '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',})
+    
+    ],
+
+    # 'SRID': 4326, # See http://spatialreference.org
+
+    'DEFAULT_CENTER': (15,-15),
+    'DEFAULT_ZOOM':10,
+    # 'MIN_ZOOM': 3,
+    'MAX_ZOOM': 18,
+    'DEFAULT_PRECISION': 6,
+    'NO_GLOBALS' : True,
+    'RESET_VIEW':False,
+    
+}
